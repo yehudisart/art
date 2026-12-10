@@ -225,12 +225,51 @@ def build(filename, cfg, template_html):
     print(f"  wrote {filename:<20} {cfg['path']:<14} {label}")
 
 
+EMBELLISHED_BLOCK = re.compile(
+    r"/\* EMBELLISHED:BEGIN.*?EMBELLISHED:END \*/", re.S)
+
+
+def strip_switched_off_products(html):
+    """Keep a switched-off product's prices out of the generated pages.
+
+    The artist asked for the hand finished edition to come off the public
+    site without losing the figures. They stay in tools/template.html, which
+    .vercelignore keeps off the server, and this removes them from the six
+    pages that are actually published — so the numbers are absent from the
+    markup and the script rather than merely hidden by CSS or by a flag the
+    browser could be made to flip.
+
+    Returns the html to build from, and whether the product is on.
+    """
+    m = re.search(r"var SHOW_EMBELLISHED\s*=\s*(true|false)\s*;", html)
+    if not m:
+        sys.exit("ERROR: SHOW_EMBELLISHED not found in the template. It decides "
+                 "whether the hand finished prices are published; refusing to "
+                 "guess.")
+    if m.group(1) == "true":
+        return html, True
+
+    if not EMBELLISHED_BLOCK.search(html):
+        sys.exit("ERROR: the EMBELLISHED:BEGIN/END block is missing from the "
+                 "template, so there is nothing to strip. Restore the sentinels "
+                 "rather than publishing with the product in an unknown state.")
+    html = EMBELLISHED_BLOCK.sub(
+        "/* Hand finished prices are switched off and are deliberately absent\n"
+        "     from this published page. They are kept in tools/template.html. */\n"
+        "  var EMBELLISHED = {};", html)
+    return html, False
+
+
 def main():
     if not TEMPLATE.exists():
         sys.exit(f"ERROR: {TEMPLATE} not found. That file is the one source of truth — "
                   f"edit it, not the generated pages.")
     template_html = TEMPLATE.read_text(encoding="utf-8")
+    template_html, embellished_on = strip_switched_off_products(template_html)
     print("Generating every page from tools/template.html:")
+    print("  hand finished / mixed media: "
+          + ("ON — prices are published" if embellished_on
+             else "OFF — prices stay in the template and are left out of the pages"))
     for filename, cfg in PAGES.items():
         build(filename, cfg, template_html)
     print("Done.")
