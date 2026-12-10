@@ -260,16 +260,35 @@ def strip_switched_off_products(html):
     return html, False
 
 
+INTERNAL_PRICE = re.compile(r",?\s*internal:\s*\d+")
+
+
+def strip_internal_prices(html):
+    """Remove the prices that are agreed but not for publication.
+
+    A variant marked `inquire` shows "Contact the artist" on the site; the
+    figure beside it under `internal` is the artist's own note of what that
+    product costs. Those numbers must not be published, so they live in
+    tools/template.html — which .vercelignore keeps off the server — and are
+    taken out of the six pages that are. The site never reads them, so their
+    absence changes nothing a visitor sees.
+    """
+    html, n = INTERNAL_PRICE.subn("", html)
+    return html, n
+
+
 def main():
     if not TEMPLATE.exists():
         sys.exit(f"ERROR: {TEMPLATE} not found. That file is the one source of truth — "
                   f"edit it, not the generated pages.")
     template_html = TEMPLATE.read_text(encoding="utf-8")
     template_html, embellished_on = strip_switched_off_products(template_html)
+    template_html, n_internal = strip_internal_prices(template_html)
     print("Generating every page from tools/template.html:")
     print("  hand finished / mixed media: "
-          + ("ON — prices are published" if embellished_on
-             else "OFF — prices stay in the template and are left out of the pages"))
+          + ("ON — shown on the site" if embellished_on
+             else "OFF — left out of the pages entirely"))
+    print(f"  not-for-publication prices removed from the pages: {n_internal}")
     for filename, cfg in PAGES.items():
         build(filename, cfg, template_html)
     print("Done.")

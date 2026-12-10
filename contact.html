@@ -583,6 +583,97 @@ a { color:inherit; }
 .gch-title { font-family:var(--serif); font-size:clamp(1.5rem,2.9vw,2.1rem); font-weight:600; letter-spacing:.2em; text-transform:uppercase; line-height:1.3; }
 .gch-desc  { font-size:.72rem; color:var(--muted); letter-spacing:.1em; margin-top:.4rem; }
 
+/* ═══ EVERY PAINTING — the square tiles ═══
+   A whole-collection view for anyone who would rather scan the body of work
+   than pick a collection first. Four across on a wide screen, three on a
+   laptop, two on a phone. Every tile is the same square whatever the canvas's
+   own proportion, so the grid reads as one calm field rather than a ragged
+   mosaic; the true proportion is restored on the painting's own page. */
+#gal-all-view { display:none; }
+.gal-seeall {
+  display:flex; align-items:center; justify-content:center; gap:.6rem;
+  margin:2.6rem auto 0; background:none; border:1px solid var(--border);
+  padding:.85rem 1.6rem; cursor:pointer;
+  font-family:var(--serif); font-size:.72rem; letter-spacing:var(--ls-label);
+  text-transform:uppercase; color:var(--ink);
+  transition:border-color .25s, background-color .25s;
+}
+.gal-seeall:hover { border-color:var(--ink); background:var(--off); }
+.gal-seeall svg { width:13px; height:13px; fill:currentColor; opacity:.55; }
+.tiles-head { text-align:center; padding-bottom:0; }
+.tiles {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1.6rem 1.2rem;
+  padding:2.5rem var(--pad-x) 4.5rem; max-width:1180px; margin:0 auto; width:100%;
+}
+.tile { background:none; border:0; padding:0; cursor:pointer; text-align:center; display:block; }
+.tile-img {
+  display:block; position:relative; overflow:hidden;
+  aspect-ratio:1/1; background:var(--off);
+}
+.tile-img img {
+  width:100%; height:100%; object-fit:cover; display:block;
+  transition:transform .8s cubic-bezier(.25,.46,.45,.94), opacity .35s ease;
+}
+.tile:hover .tile-img img, .tile:focus-visible .tile-img img { transform:scale(1.04); opacity:.9; }
+.tile-t {
+  display:block; font-family:var(--serif); font-size:.74rem;
+  letter-spacing:var(--ls-label); text-transform:uppercase; color:var(--ink);
+  margin-top:.8rem; line-height:1.45;
+}
+.tile-c { display:block; font-family:var(--serif); font-size:.72rem; color:var(--light); margin-top:.2rem; }
+.tile:focus-visible .tile-t { color:var(--accent); }
+@media (max-width:1000px) { .tiles { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:620px)  { .tiles { grid-template-columns:repeat(2,1fr); gap:1.3rem .9rem; } }
+
+/* ═══ A SPECIAL SERIES ON THE WAY ═══
+   Work still in the studio, set apart from the finished collection by a rule
+   and a quieter ground, with the one thing to do here: leave an address. */
+.upcoming {
+  border-top:1px solid var(--border); background:var(--off);
+  padding-block:3.5rem 4rem;
+}
+.upcoming-head { text-align:center; padding:0 var(--pad-x); }
+.upcoming-sub {
+  font-family:var(--serif); font-size:var(--t-body); color:var(--muted);
+  line-height:1.8; max-width:30rem; margin:.9rem auto 0;
+}
+/* Centred and auto-fitted rather than a fixed four columns: this band holds
+   one work today and will hold a handful later, and a single tile pinned to
+   the left of an empty row reads as a mistake. */
+.upcoming .tiles {
+  padding-block:2.4rem 0;
+  grid-template-columns:repeat(auto-fit, minmax(0, 15rem));
+  justify-content:center;
+}
+.notify {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem;
+  max-width:30rem; margin:2.6rem auto 0; padding:0 var(--pad-x);
+}
+.notify-input {
+  flex:1 1 15rem; min-width:0;
+  font-family:var(--serif); font-size:1rem; color:var(--ink);
+  background:var(--white); border:1px solid var(--border);
+  padding:.85rem 1rem; border-radius:0;
+  /* 16px or more, so iOS does not zoom the page when the field is focused. */
+  transition:border-color .2s;
+}
+.notify-input:focus { outline:none; border-color:var(--ink); }
+.notify-input::placeholder { color:var(--light); }
+.notify-btn {
+  flex:0 0 auto; cursor:pointer;
+  font-family:var(--serif); font-size:.72rem; letter-spacing:var(--ls-label);
+  text-transform:uppercase; color:var(--white); background:var(--ink);
+  border:1px solid var(--ink); padding:.85rem 1.6rem;
+  transition:background-color .2s, color .2s;
+}
+.notify-btn:hover:not(:disabled) { background:var(--white); color:var(--ink); }
+.notify-btn:disabled { opacity:.55; cursor:default; }
+.notify-status {
+  flex:1 0 100%; text-align:center; margin-top:.3rem; min-height:1.4em;
+  font-family:var(--serif); font-size:.86rem; color:var(--muted);
+}
+.notify-status.is-error { color:var(--ink); }
+
 /* ═══ CATEGORY LIST ═══ */
 .gal-list { padding:3.5rem var(--pad-x) 4rem; display:flex; flex-direction:column; gap:4.5rem; }
 .gl-row {
@@ -1624,7 +1715,7 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
      ───────────────────────────────────────────── */
   var CATEGORIES = [
     {
-      id: 'soul', label: 'Soul', desc: 'Portraits of inner light', cover: 'one',
+      id: 'soul', label: 'Soul', desc: 'Portraits of inner light', cover: 'unity',
       paintings: [
         { img: 'one',      title: 'One',      medium: 'Oil on canvas · 60×80 cm', w: 445, h: 600 , slug: 'one', desc: '' },
         { img: 'torah',    title: 'Torah',    medium: 'Oil on canvas · 70×50 cm', w: 424, h: 600 , slug: 'torah', desc: '' },
@@ -1704,50 +1795,80 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
 
   var PRODUCTS = {
     /* Eyes of the Nation and Chassidim are one painting, confirmed by the
-       artist, priced at the Chassidim record. */
+       artist. Both its print and its hand finished edition are to be settled
+       in conversation for now, so neither figure is published. */
     'eyes-of-the-nation': { original: 5200,
-      limited: { own: { price: 900 } } },
+      limited: { own: { inquire: true },
+                 large: { inquire: true } } },
 
-    'one':   { limited: { own: { price: 520 }, large: { price: 640 } } },
+    /* Original sold. The hand finished edition is all that is left. */
+    'one': {},
+
     'torah': { limited: { own: { price: 480 }, large: { price: 600 } } },
 
-    'mount-sinai': { original: 4800,
+    'mount-sinai': { original: 3200,
       limited: { own: { price: 520 }, large: { price: 640 } } },
 
-    'gates-of-heaven': { original: 5000 },
+    'gates-of-heaven': { original: 3800 },
 
-    'unity': { original: 5200,
+    'unity': { original: 4000,
       print: { own: { price: 520 }, large: { price: 640 } } },
 
-    'tower-of-david':  { original: 3200 },
+    'tower-of-david':  { original: 2400 },
     'flowers':         { original: 3500 },
     'pouring-flowers': { original: 6000 },
 
-    'birds-of-paradise': { original: 4000,
+    'birds-of-paradise': { original: 2900,
       print: { own: { price: 420 }, large: { price: 520 } } },
 
-    'flowers-ii': { original: 2700,
-      print: { own: { price: 380 }, large: { price: 480 } } }
+    'flowers-ii': { original: 1700,
+      print: { own: { price: 380 }, large: { price: 480 } } },
 
-    /* Jerusalem in Light, Four Elements, Longing, The Splitting of the Sea,
-       Wedding and Chuppah are in the handover with no price and no product
-       enabled, so they show the original on request and nothing else. */
+    'jerusalem-in-light': { original: 2600,
+      print: { own: { price: 420 }, large: { price: 510 } } },
+
+    /* A small, limited run at one size. */
+    'four-elements': { original: 6400,
+      limited: { own: { price: 1000 } } },
+
+    /* One piece. The painting itself and nothing else. */
+    'prayer': { original: 5200 },
+
+    'splitting-of-the-sea': { original: 3100,
+      print: { own: { price: 480 }, large: { price: 600 } } },
+
+    /* Priced in conversation, both the painting and its print. */
+    'wedding-i':  { print: { own: { inquire: true } } },
+    'chuppah-ii': { print: { own: { inquire: true } } }
   };
 
-  /* ─── HAND FINISHED / MIXED MEDIA — CURRENTLY OFF ───
-     Switched off at the artist's request on 11 Dec 2026. Nothing was
-     deleted: every price is kept below, exactly as supplied, so the product
-     can be switched back on without re-entering a single number.
+  /* ─── HAND FINISHED / MIXED MEDIA ───
+     Shown on the site, but never with a figure: every one of these is to be
+     settled in conversation for now, so each variant carries `inquire` and
+     keeps its agreed price under `internal`. The build strips every
+     `internal` value out of the published pages, so those numbers reach no
+     visitor and no crawler while still living in one place here.
 
-     While this is false, `tools/build-pages.py` leaves the whole block out
-     of the six generated pages, so the figures are not merely hidden — they
-     never reach the public site at all, in the markup, in the script, or in
-     anything a crawler can read. Set it to true and rebuild to restore. */
-  var SHOW_EMBELLISHED = false;
+     Set SHOW_EMBELLISHED to false and rebuild to take the whole product off
+     the site again; the block below is then left out of the pages entirely. */
+  var SHOW_EMBELLISHED = true;
 
-  /* Hand finished prices are switched off and are deliberately absent
-     from this published page. They are kept in tools/template.html. */
-  var EMBELLISHED = {};
+  /* EMBELLISHED:BEGIN — the build strips to EMBELLISHED:END while off. */
+  var EMBELLISHED = {
+    'one':                { own: { inquire: true } },
+    'eyes-of-the-nation': { own: { inquire: true },
+                            large: { inquire: true } },
+    /* A limited edition in its own right. */
+    'gates-of-heaven':    { own: { inquire: true },
+                            large: { inquire: true } },
+    'tower-of-david':     { own: { inquire: true },
+                            large: { inquire: true } },
+    'flowers':            { own: { inquire: true },
+                            large: { inquire: true } },
+    'pouring-flowers':    { own: { inquire: true },
+                            large: { inquire: true } }
+  };
+  /* EMBELLISHED:END */
 
   /* Originals that are no longer on offer. The painting stays on the site — a
      work whose original is gone is often the most wanted one there is, and its
@@ -2012,6 +2133,8 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
     currentCat = id;
 
     $('#gal-picker').style.display = 'none';
+    var allView = $('#gal-all-view');
+    if (allView) allView.style.display = 'none';
     $('#gal-grid-view').style.display = 'block';
 
     /* Tabs */
@@ -2076,6 +2199,8 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
   function showPicker(push) {
     currentCat = null;
     $('#gal-grid-view').style.display = 'none';
+    var all = $('#gal-all-view');
+    if (all) all.style.display = 'none';
     $('#gal-picker').style.display = 'flex';
     if (push) setUrl('/gallery', '');
     scrollTop();
@@ -2083,6 +2208,106 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
 
   var galBackBtn = $('#gal-back');
   if (galBackBtn) galBackBtn.addEventListener('click', function () { showPicker(true); });
+
+  /* ═══ EVERY PAINTING ═══
+     One square tile per work, across all three collections, as a way into a
+     painting for anyone who would rather not choose a collection first. */
+  function tileFor(entry) {
+      var pt = entry.p;
+      var b = document.createElement('button');
+      b.className = 'tile';
+      b.setAttribute('aria-label', 'Open ' + pt.title);
+      b.innerHTML =
+        '<span class="tile-img">' +
+          picture(pt.img, pt.comingSoon ? 'A painting still in progress, shown blurred' : pt.title,
+                  '-sm', null, null, false) +
+          (pt.comingSoon ? soonVeil() : '') +
+        '</span>' +
+        '<span class="tile-t">' + esc(pt.title) + '</span>' +
+        (entry.cat ? '<span class="tile-c">' + esc(entry.cat.label) + '</span>' : '');
+      b.addEventListener('click', function () { navigate('painting-page', null, pt.slug); });
+      return b;
+  }
+
+  function buildTiles() {
+    var mount = $('#gal-all-grid');
+    if (!mount || mount.childElementCount) return;
+    var soonMount = $('#upcoming-grid'), soonSection = $('#upcoming'), soonCount = 0;
+    ALL.forEach(function (entry) {
+      /* Work still in the studio sits in its own band below, so the finished
+         collection is not broken up by a blurred square in the middle of it. */
+      if (entry.p.comingSoon && soonMount) { soonMount.appendChild(tileFor(entry)); soonCount++; }
+      else mount.appendChild(tileFor(entry));
+    });
+    if (soonSection) soonSection.hidden = soonCount === 0;
+  }
+
+  function showAllWorks(push) {
+    if (!$('#gal-all-view')) return;
+    currentCat = null;
+    buildTiles();
+    $('#gal-picker').style.display = 'none';
+    $('#gal-grid-view').style.display = 'none';
+    $('#gal-all-view').style.display = 'block';
+    if (push) setUrl('/gallery', 'all');
+    scrollTop();
+  }
+
+  /* ═══ NOTIFY ME WHEN THE SERIES GOES UP ═══
+     Posts to /api/subscribe, which records the address server-side. The
+     button is disabled while the request is in flight so a double tap cannot
+     sign the same person up twice. */
+  (function notifySignup() {
+    var form = $('#notify-form');
+    if (!form) return;
+    var input = $('#notify-email'), btn = $('#notify-btn'), status = $('#notify-status');
+    var sending = false;
+
+    function say(msg, isError) {
+      status.textContent = msg;
+      status.classList.toggle('is-error', !!isError);
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sending) return;
+      var email = (input.value || '').trim();
+      /* Deliberately loose: the server checks properly, and a visitor should
+         never be told their own address is wrong by a guess in the browser. */
+      if (!email || email.indexOf('@') < 1 || email.indexOf('.') === -1) {
+        say('Please enter an email address so we can reach you.', true);
+        input.focus();
+        return;
+      }
+      sending = true;
+      btn.disabled = true;
+      say('Adding you…');
+
+      fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, source: 'special-series' })
+      }).then(function (r) {
+        return r.json().catch(function () { return { ok: r.ok }; });
+      }).then(function (d) {
+        if (d && d.ok) {
+          form.reset();
+          say('You are on the list. You will hear from Yehudis when it goes up.');
+        } else {
+          say((d && d.error) || 'That did not go through. Please try again.', true);
+          btn.disabled = false;
+        }
+      }).catch(function () {
+        say('That did not go through. Please try again, or email yehudisart@gmail.com.', true);
+        btn.disabled = false;
+      }).then(function () { sending = false; });
+    });
+  })();
+
+  var seeAllBtn = $('#gal-seeall');
+  if (seeAllBtn) seeAllBtn.addEventListener('click', function () { showAllWorks(true); });
+  var allBackBtn = $('#gal-all-back');
+  if (allBackBtn) allBackBtn.addEventListener('click', function () { showPicker(true); });
 
   var canHover = window.matchMedia('(hover: hover)').matches;
 
@@ -2859,7 +3084,8 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
     paintPage(page);
 
     if (page === 'gallery') {
-      if (cat && catById(cat)) { openCategory(cat, false); setUrl('/gallery', cat); }
+      if (cat === 'all') { showAllWorks(false); setUrl('/gallery', 'all'); }
+      else if (cat && catById(cat)) { openCategory(cat, false); setUrl('/gallery', cat); }
       else { showPicker(false); setUrl('/gallery', ''); }
       updateCanonical('/gallery');
     } else {
@@ -2911,7 +3137,8 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
       updateCanonical(path);
       if (rp === 'gallery') {
         var cSlug = hash.replace(/^gallery\//, '').split('/')[0];
-        if (cSlug && catById(cSlug)) openCategory(cSlug, false);
+        if (cSlug === 'all') showAllWorks(false);
+        else if (cSlug && catById(cSlug)) openCategory(cSlug, false);
         else showPicker(false);
       } else {
         scrollTop();
