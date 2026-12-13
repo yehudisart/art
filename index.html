@@ -123,6 +123,11 @@
   --ls-label:  .18em;
 }
 
+/* An element with an explicit display wins over the hidden attribute's own
+   display:none, so anything switched off with .hidden would stay on screen.
+   This makes `hidden` mean hidden everywhere, which is what the code assumes. */
+[hidden] { display:none !important; }
+
 html {
   scroll-behavior:smooth; -webkit-text-size-adjust:100%;
   /* The bar is fixed, so anything scrolled to must stop below it rather than
@@ -650,6 +655,9 @@ a { color:inherit; }
   display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem;
   max-width:30rem; margin:2.6rem auto 0; padding:0 var(--pad-x);
 }
+/* The name takes its own line, so the address and the button stay together
+   on the next one rather than wrapping unpredictably. */
+#notify-name { flex:1 1 100%; }
 .notify-input {
   flex:1 1 15rem; min-width:0;
   font-family:var(--serif); font-size:1rem; color:var(--ink);
@@ -820,21 +828,26 @@ a { color:inherit; }
   font-family:var(--serif); font-size:.68rem; letter-spacing:.25em;
   text-transform:uppercase; color:var(--light); margin-bottom:.75rem;
 }
-.pp-tracks, .pp-sizes { display:flex; flex-direction:column; gap:.45rem; }
-.pp-tracks { margin-bottom:1.6rem; }
+.pp-tracks, .pp-sizes { display:flex; flex-direction:column; }
+.pp-tracks { margin-bottom:1.5rem; border-top:1px solid var(--border); }
+/* Hairline rows rather than boxes, so the panel reads as a ledger on a
+   gallery wall and a single row still looks deliberate. */
 .pp-track, .pp-size {
-  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  display:flex; align-items:baseline; justify-content:space-between; gap:1rem;
   width:100%; text-align:start; cursor:pointer;
-  background:none; border:1px solid var(--border); padding:.8rem 1rem;
-  transition:border-color .2s, background-color .2s;
+  background:none; border:0; border-bottom:1px solid var(--border);
+  padding:.85rem .1rem; transition:border-color .2s;
 }
-.pp-track:hover, .pp-size:hover { border-color:var(--muted); }
+.pp-track:hover, .pp-size:hover { border-bottom-color:var(--muted); }
 .pp-track[aria-pressed="true"], .pp-size[aria-pressed="true"] {
-  border-color:var(--ink); background:var(--off);
+  border-bottom-color:var(--ink);
 }
 .pp-track-name, .pp-size-dim {
-  font-family:var(--serif); color:var(--ink); min-width:0;
+  font-family:var(--serif); color:var(--muted); min-width:0; transition:color .2s;
 }
+.pp-track:hover .pp-track-name, .pp-size:hover .pp-size-dim,
+.pp-track[aria-pressed="true"] .pp-track-name,
+.pp-size[aria-pressed="true"] .pp-size-dim { color:var(--ink); }
 .pp-track-name {
   font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; font-weight:600;
 }
@@ -856,13 +869,18 @@ a { color:inherit; }
 .pp-track:hover .pp-track-more { color:var(--muted); }
 /* A sold original stays on the page as a record of the work, so it is dimmed
    rather than removed, and takes no hover or outline. */
-.pp-track.is-sold { cursor:default; border-style:dashed; }
-.pp-track.is-sold:hover { border-color:var(--border); }
+.pp-track.is-sold { cursor:default; border-bottom-style:dashed; }
+.pp-track.is-sold:hover { border-bottom-color:var(--border); }
 .pp-track.is-sold .pp-track-name { color:var(--light); }
 .pp-track.is-sold .pp-track-from {
   color:var(--muted); font-size:.72rem; letter-spacing:.2em; text-transform:uppercase;
 }
 .pp-track[aria-pressed="true"] .pp-track-more { color:var(--ink); transform:rotate(90deg); }
+/* The original's price, revealed by opening its row. */
+.pp-reveal-price {
+  font-family:var(--serif); font-size:1.45rem; color:var(--ink);
+  font-variant-numeric:tabular-nums; margin:0; letter-spacing:.01em;
+}
 .pp-buy-cta {
   display:block; width:100%; margin-top:1.5rem; cursor:pointer;
   font-family:var(--serif); font-size:.72rem; letter-spacing:.22em;
@@ -1723,7 +1741,7 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
      ───────────────────────────────────────────── */
   var CATEGORIES = [
     {
-      id: 'soul', label: 'Soul', desc: 'Portraits of inner light', cover: 'unity',
+      id: 'soul', label: 'Soul', desc: 'Portraits of inner light', cover: 'mount-sinai',
       paintings: [
         { img: 'one',      title: 'One',      medium: 'Oil on canvas · 60×80 cm', w: 445, h: 600 , slug: 'one', desc: '' },
         { img: 'torah',    title: 'Torah',    medium: 'Oil on canvas · 70×50 cm', w: 424, h: 600 , slug: 'torah', desc: '' },
@@ -1753,12 +1771,17 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
         { img: 'wedding-i',            title: 'Wedding',                medium: 'Oil on canvas · 60×70 cm', w: 556,  h: 641, slug: 'wedding-i', desc: '' },
         { img: 'chuppah-ii',           title: 'Chuppah',               medium: 'Oil on canvas · 90×60 cm', w: 2000, h: 822,  slug: 'chuppah-ii', desc: '' },
         { img: 'song-of-miriam', title: 'The Song of Miriam', medium: 'Palette knife on canvas', w: 1398, h: 2000, slug: 'song-of-miriam', desc: '' },
-        /* Still being painted. `comingSoon` carries the whole behaviour: the
-           veil over the card, no buying panel, no zoom, and a button that
-           collects people to tell when it is finished. The image files
-           themselves are already obscured — see the note on SOON below. */
+        /* Still on the easel. `comingSoon` is what veils the image, takes
+           away the buying panel and keeps the work out of the zoom. */
         { img: 'coming-soon', title: 'Coming Soon', medium: 'Oil over acrylic on canvas · 140×100 cm', w: 2000, h: 1429, slug: 'coming-soon', desc: '', comingSoon: true }
       ]
+    },
+    {
+      /* A collection with no paintings in it yet. `UPCOMING_CAT` below names
+         it, which is what puts the sign-up at the foot of the view; until
+         there is work to show, the sign-up is the whole of the page. */
+      id: 'new-series', label: 'New Series', desc: 'A new series on the way', cover: 'coming-soon',
+      paintings: []
     }
   ];
 
@@ -1794,6 +1817,9 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
      Edition sizes are deliberately absent: until a run is counted, the site
      must not print a number or call anything "limited edition of N".
      ───────────────────────────────────────────── */
+  /* The collection whose foot carries the "hear it first" sign-up. */
+  var UPCOMING_CAT = 'new-series';
+
   var CURRENCY = '$';
 
   /* The large format, as a multiple of the painting's own dimensions. The
@@ -1847,7 +1873,10 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
 
     /* Priced in conversation, both the painting and its print. */
     'wedding-i':  { print: { own: { inquire: true } } },
-    'chuppah-ii': { print: { own: { inquire: true } } }
+    'chuppah-ii': { print: { own: { inquire: true } } },
+
+    /* The painting only, priced in conversation. No print of any kind. */
+    'song-of-miriam': {}
   };
 
   /* ─── HAND FINISHED / MIXED MEDIA ───
@@ -1890,7 +1919,6 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
   /* Works with nothing on offer at all. They stay in the gallery as part of
      the body of work, and their page simply carries no buying panel. */
   var NOT_FOR_SALE = [
-    'song-of-miriam'
   ];
 
   function unavailableLabel(pt) {
@@ -2144,6 +2172,9 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
     var allView = $('#gal-all-view');
     if (allView) allView.style.display = 'none';
     $('#gal-grid-view').style.display = 'block';
+    /* Only the collection that is still being painted asks to be followed. */
+    var soonBand = $('#upcoming');
+    if (soonBand) soonBand.hidden = (id !== UPCOMING_CAT);
 
     /* Tabs */
     var tabs = $('#gal-tabs');
@@ -2165,9 +2196,11 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
     $('#gal-heading-title').textContent = c.label;
     $('#gal-heading-desc').textContent  = c.desc;
 
-    /* List rows */
+    /* List rows. A collection with nothing in it yet hides the list
+       altogether, so the sign-up below is not trailing an empty page. */
     var grid = $('#gal-grid');
     grid.innerHTML = '';
+    grid.hidden = !c.paintings.length;
     c.paintings.forEach(function (pt, i) {
       var row = document.createElement('div');
       row.className = 'gl-row';
@@ -2240,14 +2273,7 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
   function buildTiles() {
     var mount = $('#gal-all-grid');
     if (!mount || mount.childElementCount) return;
-    var soonMount = $('#upcoming-grid'), soonSection = $('#upcoming'), soonCount = 0;
-    ALL.forEach(function (entry) {
-      /* Work still in the studio sits in its own band below, so the finished
-         collection is not broken up by a blurred square in the middle of it. */
-      if (entry.p.comingSoon && soonMount) { soonMount.appendChild(tileFor(entry)); soonCount++; }
-      else mount.appendChild(tileFor(entry));
-    });
-    if (soonSection) soonSection.hidden = soonCount === 0;
+    ALL.forEach(function (entry) { mount.appendChild(tileFor(entry)); });
   }
 
   function showAllWorks(push) {
@@ -2268,7 +2294,8 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
   (function notifySignup() {
     var form = $('#notify-form');
     if (!form) return;
-    var input = $('#notify-email'), btn = $('#notify-btn'), status = $('#notify-status');
+    var input = $('#notify-email'), nameInput = $('#notify-name'),
+        btn = $('#notify-btn'), status = $('#notify-status');
     var sending = false;
 
     function say(msg, isError) {
@@ -2294,7 +2321,11 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
       fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, source: 'special-series' })
+        body: JSON.stringify({
+          email: email,
+          name: nameInput ? (nameInput.value || '').trim() : '',
+          source: 'new-series'
+        })
       }).then(function (r) {
         return r.json().catch(function () { return { ok: r.ok }; });
       }).then(function (d) {
@@ -2417,7 +2448,8 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
      instead of a wrong number. */
   var buyEl    = $('#pp-buy'),       trackMount = $('#pp-tracks'),
       sizeWrap = $('#pp-sizes-wrap'), sizeMount = $('#pp-sizes'),
-      buyCta   = $('#pp-buy-cta'),    buyNote   = $('#pp-buy-note');
+      buyCta   = $('#pp-buy-cta'),    buyNote   = $('#pp-buy-note'),
+      sizeEyebrow = $('#pp-sizes-eyebrow');
 
   var buyState = { pt: null, track: null, size: null };
   /* The last message this panel wrote, so a visitor's own words are never
@@ -2427,14 +2459,19 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
   var TRACK_LABEL = { original: 'Original', limited: 'Limited Edition Print',
                       print: 'Print', embellish: 'Hand Finished Print' };
 
-  /* Only the original carries a figure out here. Print prices depend on the
-     size, so they wait until a track is open and a size is in front of you. */
+  /* No figure reaches the row itself. Every price waits for a click, so the
+     list reads as what the work is available as rather than as a price list.
+     A sold original is the one exception: "Sold" is a standing, not a price. */
   function trackPrice(pt, track) {
     if (track !== 'original') return '';
-    var gone = unavailableLabel(pt);
-    if (gone) return gone;
-    var p = originalPrice(pt);
-    return p > 0 ? money(p) : 'On request';
+    return unavailableLabel(pt) || '';
+  }
+
+  /* The standing line that points at the form, shown whenever the panel is
+     folded shut, so a closed panel still leaves a way to ask about the work. */
+  function syncInquireLine() {
+    var line = document.querySelector('.pp-inquire');
+    if (line) line.hidden = !!buyState.track;
   }
 
   function renderBuy(pt) {
@@ -2459,7 +2496,9 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
     buyState.pt = pt;
     /* A sold painting opens on the first thing that can still be bought: the
        original is no longer on offer, and the prints are what is left to want. */
-    buyState.track = sold && tracks.length > 1 ? tracks[1] : tracks[0];
+    /* The panel opens closed: every figure is behind a click, so a visitor
+       meets the painting first and the prices only when they ask for them. */
+    buyState.track = null;
     buyState.size = null;
 
     trackMount.innerHTML = '';
@@ -2492,21 +2531,41 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
     });
 
     buyEl.hidden = false;
-    /* The panel's own note already points at the form, so the standing line
-       below it would just say the same thing twice. */
-    if (inquireLine) inquireLine.hidden = true;
-    paintTrack();
+    sizeWrap.hidden = true;
+    sizeMount.innerHTML = '';
+    buyCta.hidden = true;
+    buyNote.hidden = true;
+    syncInquireLine();
   }
 
   function selectTrack(track) {
-    if (buyState.track === track) return;
+    /* Clicking the row that is already open closes it again, so the panel can
+       be folded back down to the bare list of what a work is available as. */
+    if (buyState.track === track) {
+      buyState.track = null;
+      buyState.size = null;
+      setPressed(null);
+      sizeWrap.hidden = true;
+      sizeMount.innerHTML = '';
+      buyCta.hidden = true;
+      buyNote.hidden = true;
+      syncInquireLine();
+      return;
+    }
     buyState.track = track;
     buyState.size = null;
-    var btns = trackMount.querySelectorAll('.pp-track');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute('aria-pressed', String(tracksFor(buyState.pt)[i] === track));
-    }
+    setPressed(track);
+    buyCta.hidden = false;
+    buyNote.hidden = false;
+    syncInquireLine();
     paintTrack();
+  }
+
+  function setPressed(track) {
+    var btns = trackMount.querySelectorAll('.pp-track'), tracks = tracksFor(buyState.pt);
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', String(track !== null && tracks[i] === track));
+    }
   }
 
   /* Draw the size list for the chosen track, and the button that follows it. */
@@ -2515,9 +2574,15 @@ html.a11y-spacing p { margin-bottom:1.6em !important; }
     if (!pt) return;
 
     if (track === 'original') {
-      sizeWrap.hidden = true;
-      sizeMount.innerHTML = '';
+      /* One figure, revealed. A painting no longer on offer shows its
+         standing instead, which is what the row was holding back. */
+      var gone = unavailableLabel(pt), op = originalPrice(pt);
+      if (sizeEyebrow) sizeEyebrow.textContent = gone ? 'This painting' : 'Price';
+      sizeMount.innerHTML = '<p class="pp-reveal-price">' +
+        esc(gone || (op > 0 ? money(op) : 'On request')) + '</p>';
+      sizeWrap.hidden = false;
     } else {
+      if (sizeEyebrow) sizeEyebrow.textContent = 'Choose a size';
       var sizes = priceList(pt, track);
       /* The painting's own size comes first and is the one to start on. */
       var start = 0;

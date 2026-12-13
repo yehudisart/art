@@ -129,6 +129,73 @@ present in any file in this repository and never reaches the browser.
 
 ---
 
+## The New Series mailing list
+
+The **New Series** collection in the gallery has no paintings in it yet —
+just the note that a series is on the way and a form asking for a name and
+an address. This is how someone who signs up there actually hears from you.
+
+### How a signup travels
+
+1. The form posts to `api/subscribe.js`.
+2. That creates a **Contact** in Resend and puts it in a **Segment** (Resend
+   renamed Audiences to Segments; a Segment is just a named list).
+3. It also emails **yehudisart@gmail.com** every time, so a signup is never
+   lost even if Resend refuses it. If that happens the subject line says
+   **ADD BY HAND** — add the address in Resend yourself and nothing is lost.
+
+### One-time setup
+
+`RESEND_API_KEY` is already set for the contact form. Two more are needed:
+
+1. In Resend, open **Audiences / Segments → Create**. Call it
+   `New Series`. Copy the id it gives you.
+2. In Vercel: **Settings → Environment Variables**, add
+   `RESEND_SEGMENT_ID` with that id.
+3. Add `RESEND_FROM` as well, e.g.
+   `Yehudis Jacobs <studio@yehudisjacobs.com>`. Until a domain is verified
+   in Resend this can stay `Yehudis Jacobs Site <onboarding@resend.dev>`,
+   but note that the test sender **only delivers to the account's own
+   address** — the announcement will not reach subscribers until a domain is
+   verified. To verify: Resend → **Domains → Add Domain**, enter
+   `yehudisjacobs.com`, and add the DNS records it lists at the registrar.
+4. Redeploy, so the new variables take effect.
+
+### Sending the announcement
+
+Two ways. Both reach the same list.
+
+**By hand, no setup beyond the above** — the simplest. In Resend open
+**Broadcasts → Create**, pick the `New Series` segment, write the email in
+their editor, press Send. Resend handles the unsubscribe link itself.
+
+**From the site's own data** — writes the email for you from what is
+actually on the site:
+
+```
+export RESEND_API_KEY=...        # the same key as in Vercel
+export RESEND_SEGMENT_ID=...
+export RESEND_FROM="Yehudis Jacobs <studio@yehudisjacobs.com>"
+
+python3 tools/notify.py          # shows what it would send, sends nothing
+python3 tools/notify.py --send   # asks you to type SEND, then sends
+```
+
+It reads the paintings in the **New Series** collection, leaves out any
+still marked `comingSoon`, and announces only the ones it has not announced
+before — it keeps that record in `tools/notified.json`. So the working order
+when new work is ready is:
+
+1. Add the painting to the `new-series` collection in `tools/template.html`
+2. `python3 tools/build-pages.py`
+3. Put the site live
+4. `python3 tools/notify.py --send`
+
+Nothing is ever sent without `--send` and typing `SEND`, because an email
+cannot be taken back once it has gone.
+
+---
+
 ## Adding a painting
 
 **1. Generate the image variants.**

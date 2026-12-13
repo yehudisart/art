@@ -25,9 +25,18 @@
 const TO_EMAIL = 'yehudisart@gmail.com';
 const ALLOWED_HOST = 'yehudisjacobs.com';
 
-/* Optional. Set RESEND_AUDIENCE_ID only if this Resend account still uses the
-   older per-audience model; the newer global contact list needs no id. */
-const AUDIENCE_ID = process.env.RESEND_AUDIENCE_ID || '';
+/* Resend moved to a global contact list: a contact is created on its own at
+   POST /contacts, and is then put into one or more Segments (what used to be
+   called Audiences). A Broadcast is addressed to a Segment, so this is the id
+   that decides who the announcement reaches.
+
+   RESEND_SEGMENT_ID is the one to set. RESEND_AUDIENCE_ID is read as a
+   fallback so an account still on the old wording keeps working. */
+const SEGMENT_ID = process.env.RESEND_SEGMENT_ID || process.env.RESEND_AUDIENCE_ID || '';
+
+/* The address the mail comes from. Until a domain is verified in Resend this
+   can stay as the shared test sender, which only reaches the account owner. */
+const FROM = process.env.RESEND_FROM || 'Yehudis Jacobs Site <onboarding@resend.dev>';
 
 function isAllowedOrigin(req) {
   const check = (val) => {
@@ -82,7 +91,13 @@ module.exports = async (req, res) => {
   body = body || {};
 
   const email = String(body.email || '').trim().toLowerCase();
+  const name = String(body.name || '').trim().slice(0, 80);
   const source = String(body.source || 'site').slice(0, 40);
+
+  /* Resend keeps a first and last name. A single field is split on the first
+     space, which is the best that can be done without asking for two. */
+  const firstName = name ? name.split(/\s+/)[0] : '';
+  const lastName = name ? name.split(/\s+/).slice(1).join(' ') : '';
 
   if (!EMAIL_RE.test(email) || email.length > 320) {
     return res.status(400).json({ ok: false, error: 'Please check that email address.' });
@@ -94,34 +109,50 @@ module.exports = async (req, res) => {
     return res.status(500).json({ ok: false, error: 'Not available right now.' });
   }
 
-  /* 1. The list the Broadcast will go to. */
+  /* 1. Create the contact, then put it in the Segment a Broadcast goes to.
+        Someone already on the list counts as a success: a visitor who signs
+        up twice should be told they are on the list, not shown an error. */
   let listed = false;
   let listError = '';
+  const known = (t) => /already exists|duplicate|already in/i.test(t || '');
+
   try {
-    const path = AUDIENCE_ID ? `/audiences/${AUDIENCE_ID}/contacts` : '/contacts';
-    const r = await resend(path, apiKey, {
+    const r = await resend('/contacts', apiKey, {
       email,
       unsubscribed: false,
-      ...(AUDIENCE_ID ? { audience_id: AUDIENCE_ID } : {})
+      ...(firstName ? { first_name: firstName } : {}),
+      ...(lastName ? { last_name: lastName } : {})
     });
-    /* Already on the list is a success as far as the visitor is concerned. */
-    listed = r.ok || /already exists|duplicate/i.test(r.text);
-    if (!listed) listError = `${r.status} ${r.text}`.slice(0, 300);
+    listed = r.ok || known(r.text);
+    if (!listed) listError = `contact: ${r.status} ${r.text}`.slice(0, 300);
+
+    /* Without a segment the contact still exists and can be mailed from the
+       dashboard, so this step failing is worth reporting but not fatal. */
+    if (listed && SEGMENT_ID) {
+      const seg = await resend(
+        `/contacts/${encodeURIComponent(email)}/segments/${SEGMENT_ID}`, apiKey, {});
+      if (!seg.ok && !known(seg.text)) {
+        listError = `segment: ${seg.status} ${seg.text}`.slice(0, 300);
+        listed = false;
+      }
+    }
   } catch (err) {
+    listed = false;
     listError = String(err && err.message || err).slice(0, 300);
   }
 
   /* 2. Tell the artist, whether or not step 1 worked. */
   try {
     await resend('/emails', apiKey, {
-      from: 'Yehudis Jacobs Site <onboarding@resend.dev>',
+      from: FROM,
       to: [TO_EMAIL],
       reply_to: email,
       subject: listed
         ? `New signup for the series: ${email}`
         : `New signup for the series: ${email} — ADD BY HAND`,
       html:
-        `<p><strong>${escapeHtml(email)}</strong> asked to be told when the new series goes up.</p>` +
+        `<p><strong>${escapeHtml(name || email)}</strong> asked to be told when the new series goes up.</p>` +
+        (name ? `<p>Email: ${escapeHtml(email)}</p>` : '') +
         `<p>Signed up from: ${escapeHtml(source)}</p>` +
         (listed
           ? `<p>They have been added to your Resend contact list, so the next Broadcast reaches them. Nothing else to do.</p>`
